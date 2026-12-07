@@ -1,12 +1,12 @@
 # Single source of dependency coordinates for Android apps.
 # Update by Dependabot; Gradle retains reproducible resolved versions.
 [versions]
-agp = "9.4.1"
-kotlin = "2.4.21"
-composeBom = "2026.09.00"
+agp = "9.5.3"
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
 coreKtx = "1.19.1"
 activityCompose = "1.13.0"
-lifecycle = "2.11.0"
+lifecycle = "2.11.1"
 exifinterface = "1.4.2"
 junit = "4.13.2"
 
