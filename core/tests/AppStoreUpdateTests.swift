@@ -72,6 +72,32 @@ final class AppStoreUpdateTests: XCTestCase {
         XCTAssertEqual(countries, ["gb", "ru"])
     }
 
+    func testLookupDoesNotFallBackWhenCurrentStorefrontHasInstalledVersion() async {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [LookupStubURLProtocol.self]
+        let session = URLSession(configuration: config)
+        defer {
+            session.invalidateAndCancel()
+            LookupStubURLProtocol.handler = nil
+        }
+
+        var countries: [String] = []
+        LookupStubURLProtocol.handler = { request in
+            let country = request.url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }?
+                .queryItems?.first(where: { $0.name == "country" })?.value ?? ""
+            countries.append(country)
+            return (200, self.fixture(version: country == "gb" ? "1.5.0" : "1.6.0"))
+        }
+        let result = await AppStoreUpdateLookup.check(
+            bundleID: "ru.arvectum.tools.habits",
+            installedVersion: "1.5.0",
+            country: "GB",
+            session: session
+        )
+        XCTAssertNil(result, "A newer release in RU must not prompt when the selected storefront has the installed version")
+        XCTAssertEqual(countries, ["gb"], "A valid local listing must not trigger a second storefront request")
+    }
+
     func testLookupServerErrorSkipsWithoutPrompt() async {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [LookupStubURLProtocol.self]
